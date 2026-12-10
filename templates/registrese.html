@@ -1,9 +1,117 @@
+<?php
+//logica en php
+include("conexion.php");//ejecuta la conexion a la base de datos
+if(isset($_POST["REGISTRARSE"]))
+    {
+        //declaracion de variables
+        $nombre=$_POST["nombre"];
+        $tipo_documento=$_POST["tipo_documento"];
+        $no_documento=$_POST["no_documento"];
+        $direccion=$_POST["direccion"];
+        $telefono=$_POST["telefono"];
+        $correo_electronico=$_POST["correo_electronico"];
+        $nombre_usuario=$_POST["usuario"];
+        $clave=$_POST["contraseña"];
+        $confirmar=$_POST["confirmar"];
+        $tipo_usuario="usuario";
 
+        //validar contrsaeña y confirmacion
+        if($clave != $confirmar)
+        {
+            echo "<script>alert('Las contrseñas ingresadas no coinciden');</script>";
+        }
+        else
+            {
+                //verificar si el nombre de usuario o correo ya existen
+                $consulta="select * from usuarios where nombre_usuario='$nombre_usuario'or correo_electronico='$correo_electronico'";
+                //la variable$respultadoconsulta almacena el resultado de la ejecucion que seria >1 en caso que encuentre algun dato almacenado en la tabla
+                $resultadoconsulta=mysqli_query($conexion,$consulta);
+                if(mysqli_num_rows($resultadoconsulta)>0)
+                    {
+                        echo "<script>alert('el usuario o correo electronico ingresado ya se encuentra registrado');</script>";
+                    }
+                    else
+                        {
+                            //en caso que sea usuario nuevo se registra en la base
+                            //1. encriptar la contraseña para poder almacenarla
+                            $clavesegura=password_hash($clave,PASSWORD_DEFAULT);
+                            //2. insertar datos en la tabla de eusuarios de la base de datos
+                            $sql="insert into usuarios(nombre,tipo_documento,no_documento,direccion,telefono,correo_electronico,nombre_usuario,contraseña,confirmar_contraseña,tipo_usuario)values('$nombre','$tipo_documento','$no_documento','$direccion','$telefono','$correo_electronico','$nombre_usuario','$clave','$clavesegura','$tipo_usuario')";
+                            $resultado=mysqli_query($conexion,$sql);
+                            //si los datos con correctos se ingresa en la tabla de usuarios y se direcciona al inicio de sesion
+                            if($resultado)
+                            {
+                                echo "<script>alert('Usuario registrado con exito..');
+                            window.location='inicio.php';</script>";
+                            }
+                            else
+                            {
+                                //en caso de no realizar la insersion
+                                echo "<script>alert('Error al registrar  ususario..');</script>";
+                                echo mysqli_error($conexion);
+                            }
+                    }
+            }
+    }
+
+
+?>
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REGISTRO DE USUARIOS | STARK MOVIL</title>
+    <link rel="stylesheet" href="css/seim.css">
+    <link rel="shortcut icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFpemVD9cyk8CzyFh9AwmZGOhMCHltvqM0GoD-FyKCsHRc9rwpDmGhx6A3&s=10">
+</head>
+
+<body>
+    <nav>
+        <div class="logo">
+            <img src="IMG/seim_seim.jpg" alt="Logo" width="40px" height="30px">
+            STARK MOVIL📱
+        </div>
+        <ul>
+            <li><a href="index.php">📱INICIO</a></li>
+            <li><a href="inicio.php">📱INICIAR SESIÓN</a></li>
+            <li><a href="registro.php">📱REGISTRARSE</a></li>
+        </ul>
+    </nav>
+    <!-- FORMULARIO -->
+    <div class="contenedor">
+        <h2>REGISTRO DE USUARIOS📱</h2>
+        <form method="POST">
+            <label>Nombre Completo</label><br>
+            <input type="text" name="nombre" placeholder="Ingrese su nombre"><br><br>
+            <select name="tipo_documento">
+                <option value="">Tipo de documento</option>
+                <option value="CC">Cédula de ciudadanía</option>
+                <option value="CE">Cédula de extranjería</option>
+                <option value="NIT">NIT</option>
+            </select><br><br>
+            <label>No Documento</label><br>
+            <input type="number" name="no_documento" placeholder="Ingrese su documento"><br><br>
+            <label>Direccion</label><br>
+            <input type="text" name="direccion" placeholder="Ingrese su direccion"><br><br>
+            <label>Telefono</label><br>
+            <input type="number" name="telefono" placeholder="Ingrese su telefono"><br><br>
+            <label>Usuario</label><br>
+            <input type="text" name="usuario" placeholder="Ingrese su usuario"><br><br>
+            <label>Correo Electrónico</label><br>
+            <input type="email" name="correo_electronico" placeholder="Ingrese su correo"><br><br>
+            <label>Contraseña</label><br>
+            <input type="password" name="contraseña" placeholder="Ingrese su contraseña"><br><br>
+            <label>Confirmar Contraseña</label><br>
+            <input type="password" name="confirmar" placeholder="Confirme su contraseña"><br><br>
+            <input type="submit" name="REGISTRARSE" value="REGISTRARSE">
+            
+        </form>
+    </div>
+
+</body>
+</html>
 <title>Cyberpunk - Registro 2099</title>
 
 <style>
