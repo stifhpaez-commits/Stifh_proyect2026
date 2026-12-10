@@ -1,0 +1,151 @@
+registro proveedor 
+<?php
+//Logica en PHP
+include("conexion.php"); //ejecuta la conexion a la base de datos
+if(isset($_POST["registrar"]))
+    {
+        //Declarar y asignar variables
+        $nombre=$_POST["nombre"];
+        $td=$_POST["td"];
+        $ndoc=$_POST["no_doc"];
+        $direccion=$_POST["direccion"];
+        $correo=$_POST["correo"];
+        $telefono=$_POST["telefono"];
+
+        //Verificar si el nombre de usuario o correo electronico ya existen
+                $consulta="Select * from proveedores where razon_social ='$nombre' or correo_electronico='$correo'";
+                //la variable $resultadoconsulta carga el resultado de la consulta seria >0  si encuetran el nombre o el correo dentro de la tabla emitiendo un mensaje
+                $resultadoconsulta=mysqli_query($conexion,$consulta);
+                if(mysqli_num_rows($resultadoconsulta)>0)
+                    {
+                        echo "<script>alert('El proveedor o correo electrónico ingresado ya se encuentra registrado')</script>";
+                    }
+                    else
+                        {
+                        
+                            //2. Insertar en la tabla clientes o usuarios
+                            $sql="Insert into proveedores(razon_social,tipo_documento,no_documento,direccion,telefono,correo_electronico) values ('$nombre','$td','$nodc','$direccion','$telefono','$correo')";
+                            $resultado=mysqli_query($conexion,$sql); //ejecucion de la insercion
+                            //si los datos estan correctos se insertan en la tabla y se direccina a inicio de sesion
+                            if($resultado)
+                                {
+                                echo "<script>alert('Proveedor registrado con Exito..');
+                                window.location='usuarioconsulta.php';</script>";
+                                }
+                            else
+                                {
+                                    echo "<script>alert('Error al insertar Proveedor') </script>";
+                                    echo mysqli_error($conexion);
+                                }
+                        }
+            }
+
+
+?>
+<!DOCTYPE html>
+<html lang="es">
+ 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+ 
+    <!-- CSS -->
+    <link rel="stylesheet" href="../css/estilo1.css">
+ 
+    <title>Registro de Proveedores | STARK MOVIL</title>
+</head>
+ 
+<body>
+ 
+    <!-- MENÚ DE NAVEGACIÓN -->
+    <nav>
+ 
+        <div class="logo">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNzXfvbf_PuNRWQ0diCf8_QTcI6OGCzXCV-qOuR9q9YgM4OauJxh0aaAQb&s=10" alt="Muebles de Kasa">
+ 
+            <div class="logo-texto">
+                <h1>STARK MOVIL</h1>
+                <p>Transformando celulares</p>
+            </div>
+        </div>
+ 
+        <ul>
+            <li><a href="index.php">Inicio</a></li>
+            <li><a href="inicio.php">Iniciar Sesión</a></li>
+            <li><a href="registro.php">Registrarse</a></li>
+        </ul>
+ 
+    </nav>
+ 
+    <!-- FORMULARIO DE REGISTRO -->
+    <div class="contenedor">
+ 
+        <form action="" method="POST">
+ 
+            <h2>Registro de Proveedores</h2>
+ 
+            <label for="nombre">Razon Social</label>
+            <input
+                type="text"
+                id="nombre"
+                name="nombre"
+                placeholder="Ingrese su nombre completo"
+                required>
+ 
+            <label for="tdoc">Tipo Documento </label>
+            <select name="td">
+                <option value="">Seleccione..</option>
+                <option value="CC">CC </option>
+                <option value="NIT">NIT </option>
+                <option value="RUT">RUT </option>
+            </select>
+ 
+            <label for="no_doc">Numero Documento</label>
+            <input
+                type="text"
+                id="no_doc"
+                name="no_doc"
+                placeholder="Ingrese su numero_documento"
+                required>
+ 
+            <label for="correo">Correo Electrónico</label>
+            <input
+                type="email"
+                id="correo"
+                name="correo"
+                placeholder="Ingrese su correo electrónico"
+                required>
+ 
+            <label for="telefono">Teléfono</label>
+            <input
+                type="text"
+                id="telefono"
+                name="telefono"
+                placeholder="Ingrese su teléfono"
+                required>
+ 
+            <label for="direccion">Dirección</label>
+            <input
+                type="text"
+                id="direccion"
+                name="direccion"
+                placeholder="Ingrese su dirección"
+                required>
+       
+ 
+            <button type="submit" name="registrar">
+                Registrarse
+            </button>
+ 
+        </form>
+       
+ 
+    </div>
+ 
+</body>
+ 
+</html>
